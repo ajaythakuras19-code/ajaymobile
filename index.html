@@ -442,13 +442,13 @@
     document.getElementById('today-sales-table').innerHTML = todayRows.length
       ? todayRows.map(x => `<tr>
           <td style="color:${x.t==='income'?'#4ade80':'#ef4444'}; font-weight:bold;">${x.t==='income'?'बिक्री / आमदनी':'खर्च'}</td>
-          const _realTodaySum = todayRows.filter(x => x.t === 'income').reduce((s, x) => s + Number(x.amt || 0), 0);
-document.getElementById('k-today').innerText = '₹' + _realTodaySum;
-if (Number(monthInc) < _realTodaySum) document.getElementById('k-month').innerText = '₹' + _realTodaySum;
-
-          <td>${x.note}</td><td>${x.qty || 1}</td><td style="font-weight:bold;">₹${x.amt}</td>
+       
+         <td>${x.note}</td><td>${x.qty || 1}</td><td style="font-weight:bold;">₹${x.amt}</td>
         </tr>`).join('')
       : '<tr><td colspan="4" style="text-align:center; color:#a1a1aa;">आज अभी तक कोई बिक्री या एंट्री नहीं हुई है</td></tr>';
+       const _realTodaySum = todayRows.filter(x => x.t === 'income').reduce((s, x) => s + Number(x.amt || 0), 0);
+document.getElementById('k-today').innerText = '₹' + _realTodaySum;
+if (Number(monthInc) < _realTodaySum) document.getElementById('k-month').innerText = '₹' + _realTodaySum;
 
     const cats = ['All', 'Cable', 'Charger', 'Cover', 'Earphone', 'Glass', 'Battery', 'Other'];
     document.getElementById('cat-filter-bar').innerHTML = cats.map(c => {

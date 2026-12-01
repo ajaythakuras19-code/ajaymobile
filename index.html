@@ -4188,5 +4188,42 @@ tbody tr:hover {
   }, 600);
 })();
 </script> 
+ <script>
+// ✅ Direct Text-Match Fix (चाहे बॉक्स की ID कुछ भी हो, 'आज की बिक्री' में ₹220 पक्का दिखाएगा)
+(function() {
+  setInterval(function() {
+    if (typeof mainDb === "undefined" || !Array.isArray(mainDb.tx) || mainDb.tx.length === 0) return;
+
+    var latestDate = String(mainDb.tx[mainDb.tx.length - 1].d || "").trim();
+    if (!latestDate) return;
+    var latestMonth = latestDate.slice(0, 7);
+
+    var daySum = 0;
+    var monthSum = 0;
+    mainDb.tx.forEach(function(x) {
+      if (x.t === "income") {
+        var dt = String(x.d || "").trim();
+        if (dt === latestDate) daySum += Number(x.amt || 0);
+        if (dt.indexOf(latestMonth) === 0) monthSum += Number(x.amt || 0);
+      }
+    });
+
+    // जिस कार्ड में 'आज की बिक्री' या 'इस महीने की बिक्री' लिखा है, सीधे उसके अंदर का ₹ नंबर अपडेट करना
+    document.querySelectorAll("div").forEach(function(box) {
+      if (box.children.length >= 2 && box.children.length <= 4 && box.innerText.length < 80) {
+        var txt = box.innerText || "";
+        if (txt.includes("आज की बिक्री")) {
+          var valEl = box.querySelector("div:nth-child(2), span, b, h2, h3");
+          if (valEl && valEl.innerText.includes("₹")) valEl.innerText = "₹" + daySum;
+        }
+        if (txt.includes("इस महीने की बिक्री")) {
+          var mValEl = box.querySelector("div:nth-child(2), span, b, h2, h3");
+          if (mValEl && mValEl.innerText.includes("₹")) mValEl.innerText = "₹" + monthSum;
+        }
+      }
+    });
+  }, 500);
+})();
+</script>
 </body>
 </html>

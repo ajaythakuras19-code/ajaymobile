@@ -422,11 +422,12 @@
   function setCatFilter(cat) { currentCatFilter = cat; drawAll(); }
 
   function drawAll() {
-    const todayInc = db.tx.filter(x => x.t === 'income' && x.d === todayStr).reduce((s, x) => s + x.amt, 0);
-    const monthInc = db.tx.filter(x => x.t === 'income' && String(x.d).startsWith(monthPrefix)).reduce((s, x) => s + x.amt, 0);
-    const totInc = db.tx.filter(x => x.t === 'income').reduce((s, x) => s + x.amt, 0);
-    const totExp = db.tx.filter(x => x.t === 'expense').reduce((s, x) => s + x.amt, 0);
-    const accVal = db.acc.reduce((s, x) => s + (x.b * x.q), 0);
+  const _istToday = new Date().toLocaleDateString('en-CA');
+  const _istMonth = _istToday.slice(0, 7);
+  const todayInc = db.tx.filter(x => x.t === 'income' && String(x.d).trim() === _istToday).reduce((s, x) => s + Number(x.amt || 0), 0);
+  const monthInc = db.tx.filter(x => x.t === 'income' && String(x.d).trim().startsWith(_istMonth)).reduce((s, x) => s + Number(x.amt || 0), 0);
+  const totExp = db.tx.filter(x => x.t === 'expense').reduce((s, x) => s + x.amt, 0);
+  const accVal = db.acc.reduce((s, x) => s + (x.b * x.q), 0);
 
     document.getElementById('k-today').innerText = '₹' + todayInc;
     document.getElementById('k-month').innerText = '₹' + monthInc;

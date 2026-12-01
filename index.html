@@ -4159,5 +4159,31 @@ tbody tr:hover {
   setInterval(initCleanTxAndCategorySystem, 400);
 })();
 </script>
+ <script>
+// 📅 भारत की सही तारीख (IST Local Date) फिक्स — ताकि आज की बिक्री और इस महीने की बिक्री कभी 0 न हो
+(function() {
+  function getLocalYMD() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  var localToday = getLocalYMD();
+  var localMonth = localToday.slice(0, 7);
+
+  if (typeof todayStr !== "undefined") todayStr = localToday;
+  if (typeof monthPrefix !== "undefined") monthPrefix = localMonth;
+
+  var xDate = document.getElementById("x-date");
+  if (xDate && !xDate.value) xDate.value = localToday;
+
+  var tLbl = document.getElementById("today-label");
+  if (tLbl) tLbl.innerText = localToday;
+
+  if (typeof drawAll === "function") drawAll();
+})();
+</script>
 </body>
 </html>

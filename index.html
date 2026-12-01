@@ -4160,35 +4160,30 @@ tbody tr:hover {
 })();
 </script>
 <script>
-// ✅ Error-Free IST Date Sales Fix (बिना const को बदले आज की बिक्री ₹220 दिखाएगा)
+// ✅ Mobile Shop Today & Month Sales Exact Fix
 (function() {
-  function updateLocalSalesSafe() {
+  function syncMobileTopCards() {
+    if (typeof mainDb === "undefined" || !Array.isArray(mainDb.tx)) return;
     var d = new Date();
-    var localToday = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    var localMonth = localToday.slice(0, 7);
+    var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var month = today.slice(0, 7);
 
-    var activeData = (typeof mainDb !== "undefined" && mainDb && Array.isArray(mainDb.tx))
-      ? mainDb
-      : ((typeof db !== "undefined" && db && Array.isArray(db.tx)) ? db : null);
+    var tSum = 0, mSum = 0;
+    mainDb.tx.forEach(function(item) {
+      if (item.t === "income") {
+        var dt = String(item.d || "").trim();
+        if (dt === today) tSum += Number(item.amt || 0);
+        if (dt.indexOf(month) === 0) mSum += Number(item.amt || 0);
+      }
+    });
 
-    if (!activeData) return;
-
-    var tInc = activeData.tx.filter(function(x) { return x.t === "income" && String(x.d).trim() === localToday; })
-                            .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
-    var mInc = activeData.tx.filter(function(x) { return x.t === "income" && String(x.d).trim().startsWith(localMonth); })
-                            .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
-
-    var kToday = document.getElementById("k-today");
-    var kMonth = document.getElementById("k-month");
-    var tLbl = document.getElementById("today-label");
-
-    if (kToday) kToday.innerText = "₹" + tInc;
-    if (kMonth) kMonth.innerText = "₹" + mInc;
-    if (tLbl) tLbl.innerText = localToday;
+    var elToday = document.getElementById("k-today");
+    var elMonth = document.getElementById("k-month");
+    if (elToday) elToday.textContent = "₹" + tSum;
+    if (elMonth) elMonth.textContent = "₹" + mSum;
   }
 
-  updateLocalSalesSafe();
-  setInterval(updateLocalSalesSafe, 1000);
+  setInterval(syncMobileTopCards, 800);
 })();
 </script>
 </body>

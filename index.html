@@ -1535,52 +1535,7 @@ function renderPermanentPhoneLogTab() {
       "</tr>";
   });
 }
-// 📈 11. डैशबोर्ड पर "कुल शुद्ध मुनाफा (Net Profit)" कार्ड जोड़ना
-function updateNetProfitCard() {
-  var cashCard = document.getElementById("dashNetCashCard");
-  if (!cashCard || !cashCard.parentNode) return;
-  var gridContainer = cashCard.parentNode;
 
-  var totalInc = 0;
-  var totalExp = 0;
-  Array.from(gridContainer.children).forEach(function(c) {
-    var txt = c.innerText || "";
-    var num = Number(txt.replace(/[^\d]/g, "")) || 0;
-    if (txt.includes("कुल आमदनी")) totalInc = num;
-    if (txt.includes("कुल खर्च")) totalExp = num;
-  });
-
-  var netProfit = totalInc - totalExp;
-  var pCard = document.getElementById("dashNetProfitCard");
-  if (!pCard) {
-    pCard = cashCard.cloneNode(true);
-    pCard.id = "dashNetProfitCard";
-    pCard.style.borderTop = "4px solid #8b5cf6";
-    pCard.style.cursor = "default";
-    pCard.onclick = null;
-    gridContainer.insertBefore(pCard, cashCard.nextSibling);
-  }
-  pCard.style.filter = (typeof ajayIsStaffMode !== "undefined" && ajayIsStaffMode) ? "blur(7px)" : "none";
-  pCard.innerHTML =
-    "<div style='font-size:13px; color:#c4b5fd;'>📈 कुल शुद्ध मुनाफा (आमदनी - खर्च)</div>" +
-    "<div style='font-size:22px; font-weight:bold; color:" + (netProfit >= 0 ? "#a78bfa" : "#f87171") + "; margin-top:4px;'>₹" + netProfit + "</div>";
-}
-
-setInterval(function() {
-  injectSmartButtonsIntoTables();
-  setupSecondHandSaleSync();
-  injectUdhaarInputInSaleForm();
-  injectUdhaarMenuTab();
-  updateDashboardUdhaarCard();
-  injectFullBackupButtons();
-  initAjaySecurityLock();
-  injectShSellerInputsInForm();
-  hookBuyerToPermanentPhoneLog();
-  injectPermanentPhoneLogTab();
-  updateNetProfitCard();
-  if (typeof ajayIsStaffMode !== "undefined" && ajayIsStaffMode) applyStaffPrivacyMask();
-}, 800);
-</script>
 <script>
 // ⚡ सुपर-शॉर्टकट 100% अचूक KYC सेव पैच
 document.addEventListener("click", function(e) {
@@ -1691,9 +1646,9 @@ document.addEventListener("click", function(e) {
 // 📲 14. रात को दुकान बंद करते समय सीधे WhatsApp Desktop App में गल्ला रिपोर्ट भेजना
 function buildDailyClosingWaUrl() {
   var todayStr = new Date().toLocaleDateString("en-IN");
-  var todayInc = document.getElementById("ajayCleanTodayVal") ? document.getElementById("ajayCleanTodayVal").innerText : "₹0";
-  var monthInc = document.getElementById("ajayCleanMonthVal") ? document.getElementById("ajayCleanMonthVal").innerText : "₹0";
-
+  var todayInc = document.getElementById("k-today") ? document.getElementById("k-today").innerText : "₹0";
+var monthInc = document.getElementById("k-month") ? document.getElementById("k-month").innerText : "₹0";
+ 
   var uCard = document.getElementById("dashUdhaarLiveCard");
   var udhaarTxt = "₹0";
   if (uCard) {

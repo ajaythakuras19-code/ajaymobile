@@ -4159,61 +4159,36 @@ tbody tr:hover {
   setInterval(initCleanTxAndCategorySystem, 400);
 })();
 </script>
- <script>
-// 📅 भारत की सही तारीख (IST Local Date) फिक्स — ताकि आज की बिक्री और इस महीने की बिक्री कभी 0 न हो
+<script>
+// ✅ Error-Free IST Date Sales Fix (बिना const को बदले आज की बिक्री ₹220 दिखाएगा)
 (function() {
-  function getLocalYMD() {
-    var d = new Date();
-    var y = d.getFullYear();
-    var m = String(d.getMonth() + 1).padStart(2, "0");
-    var day = String(d.getDate()).padStart(2, "0");
-    return y + "-" + m + "-" + day;
-  }
-
-  var localToday = getLocalYMD();
-  var localMonth = localToday.slice(0, 7);
-
-  if (typeof todayStr !== "undefined") todayStr = localToday;
-  if (typeof monthPrefix !== "undefined") monthPrefix = localMonth;
-
-  var xDate = document.getElementById("x-date");
-  if (xDate && !xDate.value) xDate.value = localToday;
-
-  var tLbl = document.getElementById("today-label");
-  if (tLbl) tLbl.innerText = localToday;
-
-  if (typeof drawAll === "function") drawAll();
-})();
-</script>
- <script>
-// 🔒 आज की बिक्री (₹220) और इस महीने की बिक्री को हमेशा लॉक रखने वाला फिक्स
-(function() {
-  function fixTodaySalesDisplay() {
+  function updateLocalSalesSafe() {
     var d = new Date();
     var localToday = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     var localMonth = localToday.slice(0, 7);
 
-    if (typeof todayStr !== "undefined") todayStr = localToday;
-    if (typeof monthPrefix !== "undefined") monthPrefix = localMonth;
+    var activeData = (typeof mainDb !== "undefined" && mainDb && Array.isArray(mainDb.tx))
+      ? mainDb
+      : ((typeof db !== "undefined" && db && Array.isArray(db.tx)) ? db : null);
 
-    if (typeof db !== "undefined" && Array.isArray(db.tx)) {
-      var tInc = db.tx.filter(function(x) { return x.t === "income" && String(x.d).trim() === localToday; })
-                      .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
-      var mInc = db.tx.filter(function(x) { return x.t === "income" && String(x.d).trim().startsWith(localMonth); })
-                      .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
+    if (!activeData) return;
 
-      var kToday = document.getElementById("k-today");
-      var kMonth = document.getElementById("k-month");
-      var tLbl = document.getElementById("today-label");
+    var tInc = activeData.tx.filter(function(x) { return x.t === "income" && String(x.d).trim() === localToday; })
+                            .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
+    var mInc = activeData.tx.filter(function(x) { return x.t === "income" && String(x.d).trim().startsWith(localMonth); })
+                            .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
 
-      if (kToday) kToday.innerText = "₹" + tInc;
-      if (kMonth) kMonth.innerText = "₹" + mInc;
-      if (tLbl) tLbl.innerText = localToday;
-    }
+    var kToday = document.getElementById("k-today");
+    var kMonth = document.getElementById("k-month");
+    var tLbl = document.getElementById("today-label");
+
+    if (kToday) kToday.innerText = "₹" + tInc;
+    if (kMonth) kMonth.innerText = "₹" + mInc;
+    if (tLbl) tLbl.innerText = localToday;
   }
 
-  fixTodaySalesDisplay();
-  setInterval(fixTodaySalesDisplay, 1000);
+  updateLocalSalesSafe();
+  setInterval(updateLocalSalesSafe, 1000);
 })();
 </script>
 </body>

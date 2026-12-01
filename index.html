@@ -4185,5 +4185,36 @@ tbody tr:hover {
   if (typeof drawAll === "function") drawAll();
 })();
 </script>
+ <script>
+// 🔒 आज की बिक्री (₹220) और इस महीने की बिक्री को हमेशा लॉक रखने वाला फिक्स
+(function() {
+  function fixTodaySalesDisplay() {
+    var d = new Date();
+    var localToday = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var localMonth = localToday.slice(0, 7);
+
+    if (typeof todayStr !== "undefined") todayStr = localToday;
+    if (typeof monthPrefix !== "undefined") monthPrefix = localMonth;
+
+    if (typeof db !== "undefined" && Array.isArray(db.tx)) {
+      var tInc = db.tx.filter(function(x) { return x.t === "income" && String(x.d).trim() === localToday; })
+                      .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
+      var mInc = db.tx.filter(function(x) { return x.t === "income" && String(x.d).trim().startsWith(localMonth); })
+                      .reduce(function(s, x) { return s + Number(x.amt || 0); }, 0);
+
+      var kToday = document.getElementById("k-today");
+      var kMonth = document.getElementById("k-month");
+      var tLbl = document.getElementById("today-label");
+
+      if (kToday) kToday.innerText = "₹" + tInc;
+      if (kMonth) kMonth.innerText = "₹" + mInc;
+      if (tLbl) tLbl.innerText = localToday;
+    }
+  }
+
+  fixTodaySalesDisplay();
+  setInterval(fixTodaySalesDisplay, 1000);
+})();
+</script>
 </body>
 </html>

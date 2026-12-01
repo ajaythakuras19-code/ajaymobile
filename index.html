@@ -449,6 +449,9 @@
       const _realTodaySum = todayRows.filter(x => x.t === 'income').reduce((s, x) => s + Number(x.amt || 0), 0);
 document.getElementById('k-today').innerText = '₹' + _realTodaySum;
 if (Number(monthInc) < _realTodaySum) document.getElementById('k-month').innerText = '₹' + _realTodaySum;
+   document.getElementById('k-today').setAttribute('data-fixed', '₹' + _realTodaySum);
+   setTimeout(() => { document.getElementById('k-today').innerText = '₹' + _realTodaySum; document.getElementById('k-month').innerText = '₹' + Math.max(Number(monthInc), _realTodaySum); }, 1200);
+   setTimeout(() => { document.getElementById('k-today').innerText = '₹' + _realTodaySum; document.getElementById('k-month').innerText = '₹' + Math.max(Number(monthInc), _realTodaySum); }, 3000);
 
     const cats = ['All', 'Cable', 'Charger', 'Cover', 'Earphone', 'Glass', 'Battery', 'Other'];
     document.getElementById('cat-filter-bar').innerHTML = cats.map(c => {

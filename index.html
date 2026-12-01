@@ -446,7 +446,7 @@
          <td>${x.note}</td><td>${x.qty || 1}</td><td style="font-weight:bold;">₹${x.amt}</td>
         </tr>`).join('')
       : '<tr><td colspan="4" style="text-align:center; color:#a1a1aa;">आज अभी तक कोई बिक्री या एंट्री नहीं हुई है</td></tr>';
-       const _realTodaySum = todayRows.filter(x => x.t === 'income').reduce((s, x) => s + Number(x.amt || 0), 0);
+      const _realTodaySum = todayRows.filter(x => x.t === 'income').reduce((s, x) => s + Number(x.amt || 0), 0);
 document.getElementById('k-today').innerText = '₹' + _realTodaySum;
 if (Number(monthInc) < _realTodaySum) document.getElementById('k-month').innerText = '₹' + _realTodaySum;
 

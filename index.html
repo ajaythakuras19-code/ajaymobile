@@ -436,7 +436,8 @@
     document.getElementById('k-av').innerText = '₹' + accVal;
     document.getElementById('k-pr').innerText = db.ph.length + ' / ' + db.rep.length;
 
-    const todayRows = db.tx.filter(x => x.d === todayStr);
+   const todayRows = db.tx.filter(x => String(x.d).trim() === _istToday);
+
     document.getElementById('today-sales-table').innerHTML = todayRows.length
       ? todayRows.map(x => `<tr>
           <td style="color:${x.t==='income'?'#4ade80':'#ef4444'}; font-weight:bold;">${x.t==='income'?'बिक्री / आमदनी':'खर्च'}</td>

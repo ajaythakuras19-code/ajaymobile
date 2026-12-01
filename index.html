@@ -426,6 +426,7 @@
   const _istMonth = _istToday.slice(0, 7);
   const todayInc = db.tx.filter(x => x.t === 'income' && String(x.d).trim() === _istToday).reduce((s, x) => s + Number(x.amt || 0), 0);
   const monthInc = db.tx.filter(x => x.t === 'income' && String(x.d).trim().startsWith(_istMonth)).reduce((s, x) => s + Number(x.amt || 0), 0);
+   const totInc = db.tx.filter(x => x.t === 'income').reduce((s, x) => s + Number(x.amt || 0), 0);
   const totExp = db.tx.filter(x => x.t === 'expense').reduce((s, x) => s + x.amt, 0);
   const accVal = db.acc.reduce((s, x) => s + (x.b * x.q), 0);
 

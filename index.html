@@ -4162,35 +4162,5 @@ tbody tr:hover {
   setInterval(initCleanTxAndCategorySystem, 400);
 })();
 </script>
-<script>
-// 🔒 100% Fixed Today Earnings (cells[0] के साथ)
-(function() {
-  setInterval(function() {
-    var tbl = document.getElementById("today-sales-table");
-    var kToday = document.getElementById("k-today");
-    var kMonth = document.getElementById("k-month");
-    if (!tbl || !kToday) return;
-
-    var sumToday = 0;
-    tbl.querySelectorAll("tr").forEach(function(tr) {
-      var cells = tr.querySelectorAll("td");
-      if (cells.length >= 4) {
-        var typeTxt = (cells[0].innerText || "").trim();
-        var amtTxt = (cells[cells.length - 1].innerText || "").replace(/[^\d.]/g, "");
-        if (typeTxt.includes("आमदनी") || typeTxt.toLowerCase().includes("income")) {
-          sumToday += Number(amtTxt || 0);
-        }
-      }
-    });
-
-    kToday.innerText = "₹" + sumToday;
-
-    if (kMonth) {
-      var curM = Number((kMonth.innerText || "").replace(/[^\d.]/g, "")) || 0;
-      if (curM < sumToday) kMonth.innerText = "₹" + sumToday;
-    }
-  }, 400);
-})();
-</script>
 </body>
 </html>

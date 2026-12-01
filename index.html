@@ -253,8 +253,8 @@
     { id: "e6", d: 26, t: "दूसरे कमरे का किराया (Room 2)", a: 3500 }
   ];
   const now = new Date();
-  const todayStr = now.toISOString().slice(0, 10);
-  const monthPrefix = todayStr.slice(0, 7);
+  var todayStr = now.toISOString().slice(0, 10);
+  var monthPrefix = todayStr.slice(0, 7);
   document.getElementById('x-date').value = todayStr;
   document.getElementById('today-label').innerText = todayStr;
 

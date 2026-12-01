@@ -1646,36 +1646,27 @@ document.addEventListener("click", function(e) {
 </script>
  
 <script>
-      // 📲 14. रात को दुकान बंद करते समय सीधे WhatsApp Desktop App में गल्ला रिपोर्ट भेजना
+// 📲 14. डेली गल्ला क्लोजिंग WhatsApp रिपोर्ट (100% Fixed ₹550 व बटन)
 function buildDailyClosingWaUrl() {
   var todayStr = new Date().toLocaleDateString("en-IN");
   var todayInc = document.getElementById("k-today") ? document.getElementById("k-today").innerText : "₹0";
   var monthInc = document.getElementById("k-month") ? document.getElementById("k-month").innerText : "₹0";
- 
+
   var uCard = document.getElementById("dashUdhaarLiveCard");
   var udhaarTxt = "₹0";
   if (uCard) {
     var uMatch = uCard.innerText.match(/₹[\d,]+/);
-    if (uMatch) udhaarTxt = String(uMatch);
+    if (uMatch) udhaarTxt = String(uMatch[0]);
   }
 
   var cCard = document.getElementById("dashNetCashCard");
   var cashTxt = "₹0";
   if (cCard) {
     var cMatch = cCard.innerText.match(/₹-?[\d,]+/);
-    if (cMatch) cashTxt = String(cMatch);
+    if (cMatch) cashTxt = String(cMatch[0]);
   }
 
-  var expTxt = "₹0";
-  if (uCard && uCard.parentNode) {
-    Array.from(uCard.parentNode.children).forEach(function(card) {
-      var t = card.innerText || "";
-      if (t.includes("कुल खर्च")) {
-        var m = t.match(/₹[\d,]+/);
-        if (m) expTxt = String(m);
-      }
-    });
-  }
+  var expTxt = document.getElementById("k-ex") ? document.getElementById("k-ex").innerText : "₹0";
 
   var msg =
     "*📊 AJAY MOBILE AND ACCESSORIES - डेली गल्ला क्लोजिंग रिपोर्ट*\n" +
@@ -1693,19 +1684,15 @@ function buildDailyClosingWaUrl() {
 }
 
 setInterval(function() {
-  var uCard = document.getElementById("dashUdhaarLiveCard");
-  if (!uCard || !uCard.parentNode) return;
-
   var existingBtn = document.getElementById("ajayWaClosingBtn");
   if (existingBtn) {
     existingBtn.href = buildDailyClosingWaUrl();
     return;
   }
 
-  var dashSec = uCard.parentNode.parentNode;
-  var heading = Array.from(dashSec.querySelectorAll("h2, h3, div")).find(function(el) {
-    return el.children.length === 0 && (el.innerText || "").includes("दुकान का लाइव हिसाब");
-  });
+  var dashSec = document.getElementById("p-dash");
+  if (!dashSec) return;
+  var heading = dashSec.querySelector("h2");
   if (heading) {
     var linkBtn = document.createElement("a");
     linkBtn.id = "ajayWaClosingBtn";
@@ -1716,6 +1703,7 @@ setInterval(function() {
   }
 }, 800);
 </script>
+
 <script>
 // 🔍 15. अपना खुद का पक्का ग्राहक बिक्री रजिस्टर + ऑल-इन-वन क्विक सर्च (100% Exact)
 var ajayCustSalesLog = JSON.parse(localStorage.getItem("ajay_cust_sales_v1") || "[]");

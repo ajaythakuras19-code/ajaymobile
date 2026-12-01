@@ -1578,21 +1578,26 @@ document.addEventListener("click", function(e) {
  
 </script>
 <script>
-       // 🕉️ 13. मुख्य बैनर के दोनों तरफ बड़े व भव्य श्री गणेश जी के शुभ चित्र (नाम के करीब)
+// 🕉️ 13. मुख्य बैनर के दोनों तरफ भव्य श्री गणेश जी के शुभ चित्र (PC व Mobile दोनों पर दिखेंगे)
 (function() {
   var st = document.createElement("style");
-  st.innerHTML = "@media (max-width: 1020px) { .ajay-ganesh-emblem { display: none !important; } }";
+  st.innerHTML =
+    "@media (max-width: 768px) { " +
+      ".ajay-ganesh-emblem { width: 58px !important; height: 58px !important; } " +
+      "#ajayGaneshLeft { left: 8px !important; } " +
+      "#ajayGaneshRight { right: 8px !important; } " +
+    "}";
   document.head.appendChild(st);
 
   setTimeout(function() {
     var titleEl = Array.from(document.querySelectorAll("h1, h2, h3, div, span")).find(function(el) {
       var t = (el.innerText || "").trim();
-      return t.includes("AJAY MOBILE AND ACCESSORIES") && t.length < 45;
+      return t.includes("AJAY MOBILE AND ACCESSORIES") && t.length < 55;
     });
     if (!titleEl) return;
 
     var bannerBox = titleEl.parentElement;
-    while (bannerBox && bannerBox.parentElement && bannerBox.offsetWidth < 700) {
+    while (bannerBox && bannerBox.parentElement && bannerBox.offsetWidth < 320) {
       bannerBox = bannerBox.parentElement;
     }
     if (!bannerBox || document.getElementById("ajayGaneshLeft")) return;
@@ -1600,10 +1605,10 @@ document.addEventListener("click", function(e) {
     bannerBox.style.position = "relative";
 
     var ganeshSvg =
-      '<svg viewBox="0 0 120 120" width="110" height="110" xmlns="http://w3.org">' +
+      '<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://w3.org">' +
         '<defs>' +
           '<radialGradient id="gGlow" cx="50%" cy="50%" r="50%">' +
-            '<stop offset="0%" stop-color="#fef08a" stop-opacity="0.4"/>' +
+            '<stop offset="0%" stop-color="#fef08a" stop-opacity="0.45"/>' +
             '<stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>' +
           '</radialGradient>' +
           '<linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
@@ -1630,13 +1635,13 @@ document.addEventListener("click", function(e) {
     var leftBadge = document.createElement("div");
     leftBadge.id = "ajayGaneshLeft";
     leftBadge.className = "ajay-ganesh-emblem";
-    leftBadge.style.cssText = "position:absolute; left:105px; top:50%; transform:translateY(-50%); text-align:center; pointer-events:none; filter:drop-shadow(0 0 10px rgba(253,224,71,0.55));";
+    leftBadge.style.cssText = "position:absolute; left:95px; top:50%; transform:translateY(-50%); width:105px; height:105px; text-align:center; pointer-events:none; filter:drop-shadow(0 0 10px rgba(253,224,71,0.55)); z-index:5;";
     leftBadge.innerHTML = ganeshSvg;
 
     var rightBadge = document.createElement("div");
     rightBadge.id = "ajayGaneshRight";
     rightBadge.className = "ajay-ganesh-emblem";
-    rightBadge.style.cssText = "position:absolute; right:105px; top:50%; transform:translateY(-50%); text-align:center; pointer-events:none; filter:drop-shadow(0 0 10px rgba(253,224,71,0.55));";
+    rightBadge.style.cssText = "position:absolute; right:95px; top:50%; transform:translateY(-50%); width:105px; height:105px; text-align:center; pointer-events:none; filter:drop-shadow(0 0 10px rgba(253,224,71,0.55)); z-index:5;";
     rightBadge.innerHTML = ganeshSvg;
 
     bannerBox.appendChild(leftBadge);
@@ -1644,7 +1649,6 @@ document.addEventListener("click", function(e) {
   }, 400);
 })();
 </script>
- 
 <script>
 // 📲 14. डेली गल्ला क्लोजिंग WhatsApp रिपोर्ट (100% Fixed ₹550 व बटन)
 function buildDailyClosingWaUrl() {

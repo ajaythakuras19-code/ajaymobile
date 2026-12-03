@@ -1039,7 +1039,9 @@ function renderSmartUdhaarTab() {
         "<td style='padding:9px; border-bottom:1px solid #334155;'>" +
           "<button type='button' onclick='sendUdhaarWhatsApp(" + idx + ")' style='background:#16a34a; color:white; border:none; padding:6px 10px; border-radius:5px; font-weight:bold; cursor:pointer; margin-right:5px;'>📲 तगादा</button>" +
           "<button type='button' onclick='settleUdhaarEntry(" + idx + ")' style='background:#2563eb; color:white; border:none; padding:6px 10px; border-radius:5px; font-weight:bold; cursor:pointer;'>✅ जमा हो गया</button>" +
-        "</td>" +
+        "<button type='button' onclick='removeUdhaarWithoutCash(" + idx + ")' style='background:#dc2626; color:white; border:none; padding:6px 10px; border-radius:5px; font-weight:bold; cursor:pointer; margin-left:5px;'>🗑️ हटाएं</button>" +
+
+     "</td>" +
       "</tr>";
   });
 }

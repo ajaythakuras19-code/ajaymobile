@@ -4060,5 +4060,34 @@ tbody tr:hover {
   setTimeout(showGaneshJiHeader, 600);
 })();
  </script>
+ <script>
+// ✅ पुराने असली उधारी सिस्टम (ajay_smart_udhaar_v2) को वापस चालू करना
+function updateDashboardUdhaarCard() {
+  var kpis = document.querySelector(".kpis");
+  if (!kpis) return;
+  var totalDue = (typeof getTotalUdhaarAmount === "function") ? getTotalUdhaarAmount() : 0;
+
+  var uCard = document.getElementById("dashUdhaarLiveCard");
+  if (!uCard) {
+    uCard = document.createElement("div");
+    uCard.id = "dashUdhaarLiveCard";
+    uCard.className = "kpi";
+    uCard.style.cssText = "border-top-color:#f97316; cursor:pointer;";
+    uCard.onclick = function() {
+      var btn = document.getElementById("ajayUdhaarNavBtn");
+      if (btn) btn.click();
+    };
+    kpis.appendChild(uCard);
+  }
+  uCard.innerHTML = '<div>📒 कुल उधारी बाकी (लेना है)</div><div class="kval" style="color:#fb923c;">₹' + totalDue + '</div>';
+}
+
+setInterval(function() {
+  if (typeof injectUdhaarInputInSaleForm === "function") injectUdhaarInputInSaleForm();
+  if (typeof injectUdhaarMenuTab === "function") injectUdhaarMenuTab();
+  updateDashboardUdhaarCard();
+}, 800);
+</script>
+
 </body>
 </html>

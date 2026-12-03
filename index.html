@@ -4153,6 +4153,31 @@ window.removeUdhaarWithoutCash = function(idx) {
   };
 })();
 </script>
+<script>
+// 👛 जेब / गल्ले में असली नकद (Net Cash in Drawer) कार्ड वापस लाना
+function updateNetCashDrawerCard() {
+  var kpis = document.querySelector(".kpis");
+  if (!kpis) return;
+
+  var totInc = Number((document.getElementById("k-in") ? document.getElementById("k-in").innerText : "0").replace(/[^\d.-]/g, "")) || 0;
+  var totExp = Number((document.getElementById("k-ex") ? document.getElementById("k-ex").innerText : "0").replace(/[^\d.-]/g, "")) || 0;
+  var totUdhaar = (typeof getTotalUdhaarAmount === "function") ? Number(getTotalUdhaarAmount() || 0) : 0;
+
+  var netCash = totInc - totExp - totUdhaar;
+
+  var cCard = document.getElementById("dashNetCashCard");
+  if (!cCard) {
+    cCard = document.createElement("div");
+    cCard.id = "dashNetCashCard";
+    cCard.className = "kpi";
+    cCard.style.cssText = "border-top-color:#10b981; background:linear-gradient(135deg,#064e3b,#0f172a);";
+    kpis.appendChild(cCard);
+  }
+  cCard.innerHTML = '<div>👛 जेब / गल्ले में असली नकद</div><div class="kval" style="color:#34d399;">₹' + netCash + '</div>';
+}
+
+setInterval(updateNetCashDrawerCard, 800);
+</script>
 
 </body>
 </html>

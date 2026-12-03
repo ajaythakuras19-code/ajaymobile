@@ -4153,8 +4153,32 @@ window.removeUdhaarWithoutCash = function(idx) {
   };
 })();
 </script>
-<script>
-// 👛 जेब / गल्ले में असली नकद (Net Cash in Drawer) कार्ड वापस लाना
+ <script>
+// 👛 जेब / गल्ले में असली नकद + ✏️ गल्ला Edit/Set बटन
+window.editManualCashDrawer = function() {
+  var kpis = document.querySelector(".kpis");
+  var totInc = Number((document.getElementById("k-in") ? document.getElementById("k-in").innerText : "0").replace(/[^\d.-]/g, "")) || 0;
+  var totExp = Number((document.getElementById("k-ex") ? document.getElementById("k-ex").innerText : "0").replace(/[^\d.-]/g, "")) || 0;
+  var totUdhaar = (typeof getTotalUdhaarAmount === "function") ? Number(getTotalUdhaarAmount() || 0) : 0;
+  var autoCalc = totInc - totExp - totUdhaar;
+
+  var curVal = document.getElementById("ajayNetCashVal") ? document.getElementById("ajayNetCashVal").innerText.replace(/[^\d.-]/g, "") : autoCalc;
+  var ans = prompt("👛 अभी आपके गल्ले / जेब में कुल कितने रुपये असली नकद रखे हैं?\n(ऑटो-हिसाब: ₹" + autoCalc + ")\n\nनई रकम लिखें या ऑटो-हिसाब के लिए खाली छोड़ कर OK दबाएं:", curVal);
+  if (ans === null) return;
+
+  if (ans.trim() === "") {
+    localStorage.removeItem("ajay_cash_offset_v1");
+    alert("✅ गल्ले का हिसाब वापस ऑटो-मोड (₹" + autoCalc + ") पर सेट हो गया!");
+  } else {
+    var desiredCash = Number(ans);
+    if (isNaN(desiredCash)) return alert("⚠️ कृपया सही अंक लिखें!");
+    var offset = desiredCash - autoCalc;
+    localStorage.setItem("ajay_cash_offset_v1", String(offset));
+    alert("✅ गल्ले में असली नकद ₹" + desiredCash + " सेट हो गया! अब आगे की बिक्री और खर्च इसी में जुड़ते-घटते रहेंगे।");
+  }
+  updateNetCashDrawerCard();
+};
+
 function updateNetCashDrawerCard() {
   var kpis = document.querySelector(".kpis");
   if (!kpis) return;
@@ -4163,7 +4187,8 @@ function updateNetCashDrawerCard() {
   var totExp = Number((document.getElementById("k-ex") ? document.getElementById("k-ex").innerText : "0").replace(/[^\d.-]/g, "")) || 0;
   var totUdhaar = (typeof getTotalUdhaarAmount === "function") ? Number(getTotalUdhaarAmount() || 0) : 0;
 
-  var netCash = totInc - totExp - totUdhaar;
+  var offset = Number(localStorage.getItem("ajay_cash_offset_v1") || 0);
+  var netCash = (totInc - totExp - totUdhaar) + offset;
 
   var cCard = document.getElementById("dashNetCashCard");
   if (!cCard) {
@@ -4173,7 +4198,12 @@ function updateNetCashDrawerCard() {
     cCard.style.cssText = "border-top-color:#10b981; background:linear-gradient(135deg,#064e3b,#0f172a);";
     kpis.appendChild(cCard);
   }
-  cCard.innerHTML = '<div>👛 जेब / गल्ले में असली नकद</div><div class="kval" style="color:#34d399;">₹' + netCash + '</div>';
+  cCard.innerHTML =
+    '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+      '<span>👛 जेब / गल्ले में असली नकद</span>' +
+      '<button type="button" onclick="editManualCashDrawer()" style="background:#059669; color:#fff; border:1px solid #6ee7b7; padding:2px 8px; border-radius:5px; font-size:11px; font-weight:bold; cursor:pointer;">✏️ Edit</button>' +
+    '</div>' +
+    '<div class="kval" id="ajayNetCashVal" style="color:#34d399;">₹' + netCash + '</div>';
 }
 
 setInterval(updateNetCashDrawerCard, 800);

@@ -4099,11 +4099,27 @@ setInterval(function() {
 
 </script>
 <script>
-// 🤝 एक ही नाम या मोबाइल नंबर वाले ग्राहक की नई उधारी को सीधे पुराने खाते में जोड़ना (Auto-Merge Udhaar)
+// ✅ 1. '🗑️ हटाएं' बटन का 100% वर्किंग फंक्शन (ग्लोबल स्कोप में)
+window.removeUdhaarWithoutCash = function(idx) {
+  var u = window.ajayUdhaarLedger && window.ajayUdhaarLedger[idx];
+  if (!u) return;
+  if (confirm("⚠️ क्या आप " + u.name + " की ₹" + u.due + " उधारी को बिना पैसे मिले लिस्ट से हटाना चाहते हैं?\n(नोट: इससे गल्ले में नकद नहीं जुड़ेगा)")) {
+    window.ajayUdhaarLedger.splice(idx, 1);
+    localStorage.setItem("ajay_smart_udhaar_v2", JSON.stringify(window.ajayUdhaarLedger));
+    if (typeof updateDashboardUdhaarCard === "function") updateDashboardUdhaarCard();
+    if (typeof renderSmartUdhaarTab === "function") renderSmartUdhaarTab();
+  }
+};
+
+// ✅ 2. सिर्फ नई उधारी जोड़ते समय ही पुराने नाम/नंबर में मर्ज करना (हटाते या जमा करते समय नहीं!)
 (function() {
+  var lastLen = (window.ajayUdhaarLedger || []).length;
   var origSaveUdhaar = window.saveUdhaarLedger;
+
   window.saveUdhaarLedger = function() {
-    if (Array.isArray(window.ajayUdhaarLedger) && window.ajayUdhaarLedger.length > 1) {
+    var curLen = (window.ajayUdhaarLedger || []).length;
+    // मर्ज केवल तभी होगा जब लिस्ट में नई एंट्री जुड़ी हो (curLen > lastLen)
+    if (curLen > lastLen && curLen > 1) {
       var newest = window.ajayUdhaarLedger[0];
       var nName = String(newest.name || "").trim().toLowerCase();
       var nPhone = String(newest.phone || "").replace(/\D/g, "");
@@ -4125,7 +4141,6 @@ setInterval(function() {
           old.date = newest.date || old.date;
           if (nPhone.length === 10) old.phone = newest.phone;
 
-          // नई डुप्लीकेट लाइन हटाकर पुराने नाम को सबसे ऊपर लाना
           window.ajayUdhaarLedger.splice(0, 1);
           window.ajayUdhaarLedger.splice(i - 1, 1);
           window.ajayUdhaarLedger.unshift(old);
@@ -4133,6 +4148,7 @@ setInterval(function() {
         }
       }
     }
+    lastLen = (window.ajayUdhaarLedger || []).length;
     if (typeof origSaveUdhaar === "function") origSaveUdhaar();
   };
 })();

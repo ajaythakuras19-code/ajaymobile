@@ -4098,6 +4098,45 @@ setInterval(function() {
 }, 800);
 
 </script>
+<script>
+// 🤝 एक ही नाम या मोबाइल नंबर वाले ग्राहक की नई उधारी को सीधे पुराने खाते में जोड़ना (Auto-Merge Udhaar)
+(function() {
+  var origSaveUdhaar = window.saveUdhaarLedger;
+  window.saveUdhaarLedger = function() {
+    if (Array.isArray(window.ajayUdhaarLedger) && window.ajayUdhaarLedger.length > 1) {
+      var newest = window.ajayUdhaarLedger[0];
+      var nName = String(newest.name || "").trim().toLowerCase();
+      var nPhone = String(newest.phone || "").replace(/\D/g, "");
+      if (nPhone.length > 10) nPhone = nPhone.slice(-10);
+
+      for (var i = 1; i < window.ajayUdhaarLedger.length; i++) {
+        var old = window.ajayUdhaarLedger[i];
+        var oName = String(old.name || "").trim().toLowerCase();
+        var oPhone = String(old.phone || "").replace(/\D/g, "");
+        if (oPhone.length > 10) oPhone = oPhone.slice(-10);
+
+        var phoneMatch = (nPhone.length === 10 && nPhone === oPhone);
+        var nameMatch = (nName !== "" && nName !== "ग्राहक" && nName === oName);
+
+        if (phoneMatch || nameMatch) {
+          old.due = Number(old.due || 0) + Number(newest.due || 0);
+          old.total = Number(old.total || 0) + Number(newest.total || 0);
+          old.item = (old.item || "") + " + " + (newest.item || "सामान") + " (" + (newest.date || "") + ")";
+          old.date = newest.date || old.date;
+          if (nPhone.length === 10) old.phone = newest.phone;
+
+          // नई डुप्लीकेट लाइन हटाकर पुराने नाम को सबसे ऊपर लाना
+          window.ajayUdhaarLedger.splice(0, 1);
+          window.ajayUdhaarLedger.splice(i - 1, 1);
+          window.ajayUdhaarLedger.unshift(old);
+          break;
+        }
+      }
+    }
+    if (typeof origSaveUdhaar === "function") origSaveUdhaar();
+  };
+})();
+</script>
 
 </body>
 </html>

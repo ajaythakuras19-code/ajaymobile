@@ -4087,10 +4087,14 @@ function updateDashboardUdhaarCard() {
 }
 
 setInterval(function() {
+  if (typeof addCustomerColumnsToSaleForm === "function") addCustomerColumnsToSaleForm();
+  if (typeof injectSmartButtonsIntoTables === "function") injectSmartButtonsIntoTables();
+  if (typeof setupSecondHandSaleSync === "function") setupSecondHandSaleSync();
   if (typeof injectUdhaarInputInSaleForm === "function") injectUdhaarInputInSaleForm();
   if (typeof injectUdhaarMenuTab === "function") injectUdhaarMenuTab();
   updateDashboardUdhaarCard();
 }, 800);
+
 </script>
 
 </body>

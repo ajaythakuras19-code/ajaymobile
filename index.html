@@ -4060,5 +4060,123 @@ tbody tr:hover {
   setTimeout(showGaneshJiHeader, 600);
 })();
  </script>
+ <script>
+// 📒 1. उधारी खाता (पूरा पुराना डेटा वापस लाने वाला कोड) + 🕉️ गणेश जी बैज
+(function() {
+  // उधारी डेटा लोड करना (आपका सारा पुराना डेटा इसी चाबी में सुरक्षित है)
+  window.ajayUdhaarLedger = JSON.parse(localStorage.getItem("ajay_udhaar_ledger_v1") || "[]");
+
+  window.saveUdhaarLedger = function() {
+    localStorage.setItem("ajay_udhaar_ledger_v1", JSON.stringify(window.ajayUdhaarLedger));
+    renderUdhaarBoxAndCard();
+  };
+
+  function renderUdhaarBoxAndCard() {
+    var list = window.ajayUdhaarLedger || [];
+    var totalDue = list.reduce(function(s, x) { return s + Number(x.due || 0); }, 0);
+
+    // A) डैशबोर्ड पर उधारी कार्ड लगाना
+    var kpis = document.querySelector(".kpis");
+    if (kpis) {
+      var uCard = document.getElementById("dashUdhaarLiveCard");
+      if (!uCard) {
+        uCard = document.createElement("div");
+        uCard.id = "dashUdhaarLiveCard";
+        uCard.className = "kpi";
+        uCard.style.cssText = "border-top-color:#f97316; cursor:pointer;";
+        uCard.onclick = function() {
+          var sec = document.getElementById("ajayUdhaarFullSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth" });
+        };
+        kpis.appendChild(uCard);
+      }
+      uCard.innerHTML = '<div>📒 कुल उधारी बाकी (लेना है)</div><div class="kval" style="color:#fb923c;">₹' + totalDue + '</div>';
+    }
+
+    // B) डैशबोर्ड के नीचे पूरा उधारी रजिस्टर (जमा / नया जोड़ना / WhatsApp रिमाइंडर) दिखाना
+    var dash = document.getElementById("p-dash");
+    if (dash) {
+      var sec = document.getElementById("ajayUdhaarFullSection");
+      if (!sec) {
+        sec = document.createElement("div");
+        sec.id = "ajayUdhaarFullSection";
+        sec.style.cssText = "background:#1c1c22; border:1px solid #f97316; border-radius:10px; padding:15px; margin-top:16px;";
+        dash.appendChild(sec);
+      }
+
+      var rowsHtml = list.length ? list.map(function(u, idx) {
+        var waLink = "https://wa.me" + String(u.phone || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("नमस्ते " + u.name + " जी, AJAY MOBILE AND ACCESSORIES पर आपका ₹" + u.due + " उधार बकाया है। कृपया जल्द जमा करवाएं। धन्यवाद!");
+        return '<tr>' +
+          '<td>' + (u.date || "-") + '</td>' +
+          '<td style="font-weight:bold; color:#fde047;">' + (u.name || "ग्राहक") + '<br><small style="color:#94a3b8;">' + (u.phone || "-") + '</small></td>' +
+          '<td>' + (u.item || "-") + '</td>' +
+          '<td style="font-weight:bold; color:#fb923c;">₹' + u.due + '</td>' +
+          '<td>' +
+            '<button onclick="ajayJamaUdhaar(' + idx + ')" style="background:#16a34a; color:#fff; border:none; padding:4px 8px; border-radius:5px; cursor:pointer; margin-right:4px;">✅ जमा</button>' +
+            (String(u.phone || "").replace(/\D/g, "").length >= 10 ? '<a href="' + waLink + '" target="_blank" style="background:#25d366; color:#000; text-decoration:none; padding:4px 8px; border-radius:5px; font-weight:bold; font-size:12px;">📲 मांगें</a>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join("") : '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">कोई उधारी बाकी नहीं है</td></tr>';
+
+      sec.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
+          '<h3 style="margin:0; color:#fb923c;">📒 उधारी खाता रजिस्टर (कुल बाकी: ₹' + totalDue + ')</h3>' +
+          '<button onclick="ajayAddNewUdhaarPrompt()" style="background:#f97316; color:#000; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer;">➕ नई उधारी लिखें</button>' +
+        '</div>' +
+        '<table><thead><tr><th>तारीख</th><th>ग्राहक</th><th>सामान / विवरण</th><th>बाकी ₹</th><th>एक्शन</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+    }
+  }
+
+  window.ajayJamaUdhaar = function(idx) {
+    var item = window.ajayUdhaarLedger[idx];
+    if (!item) return;
+    var amt = Number(prompt(item.name + " जी की कुल उधारी ₹" + item.due + " है।\nकितने रुपये जमा हुए?", item.due));
+    if (!amt || amt <= 0) return;
+    if (amt >= item.due) {
+      window.ajayUdhaarLedger.splice(idx, 1);
+    } else {
+      window.ajayUdhaarLedger[idx].due -= amt;
+    }
+    window.saveUdhaarLedger();
+    alert("✅ ₹" + amt + " उधारी में जमा कर लिए गए!");
+  };
+
+  window.ajayAddNewUdhaarPrompt = function() {
+    var name = prompt("ग्राहक का नाम लिखें:");
+    if (!name) return;
+    var phone = prompt("मोबाइल नंबर (10 अंक):") || "-";
+    var item = prompt("क्या सामान उधार दिया?") || "सामान";
+    var due = Number(prompt("कितने रुपये उधार बाकी हैं?"));
+    if (!due || due <= 0) return;
+    window.ajayUdhaarLedger.unshift({
+      id: Date.now(),
+      date: new Date().toLocaleDateString("en-IN"),
+      name: name,
+      phone: phone,
+      item: item,
+      total: due,
+      due: due
+    });
+    window.saveUdhaarLedger();
+  };
+
+  // C) गणेश जी का भव्य बैज (सही जगह पर, बिना नाम छिपाए)
+  function showGaneshJiClean() {
+    if (document.getElementById("ajayGaneshTopBar")) return;
+    var header = document.querySelector("header") || document.body.firstElementChild;
+    if (!header) return;
+    var gDiv = document.createElement("div");
+    gDiv.id = "ajayGaneshTopBar";
+    gDiv.style.cssText = "text-align:center; padding:6px 12px; background:linear-gradient(90deg,#451a03,#78350f,#451a03); border-bottom:1.5px solid #facc15; color:#fde047; font-weight:900; font-size:15px; letter-spacing:1px;";
+    gDiv.innerHTML = "🕉️ ॥ श्री गणेशाय नमः ॥ 🙏";
+    header.parentNode.insertBefore(gDiv, header);
+  }
+
+  setInterval(function() {
+    renderUdhaarBoxAndCard();
+    showGaneshJiClean();
+  }, 800);
+})();
+</script>
 </body>
 </html>
